@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Une question importante...</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* RESET & BASE */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* Fond dégradé moderne et chaleureux */
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* CARTE PRINCIPALE (Effet Verre) */
+        .card {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+            padding: 40px;
+            text-align: center;
+            max-width: 90%;
+            width: 500px;
+            transition: transform 0.3s ease;
+        }
+
+        h1 {
+            color: #d6336c;
+            font-weight: 800;
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            line-height: 1.4;
+        }
+
+        p.details {
+            font-size: 0.9rem;
+            color: #555;
+            margin-bottom: 40px;
+            font-weight: 600;
+        }
+
+        /* BOUTONS */
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .btn-yes {
+            background-color: #ff6b6b;
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-yes:hover {
+            transform: scale(1.1);
+            background-color: #ff5252;
+        }
+
+        .btn-no {
+            background-color: #fff;
+            color: #333;
+            border: 2px solid #eee;
+        }
+
+        .btn-no:active {
+            transform: scale(0.95);
+        }
+
+        /* ZONE AVERTISSEMENT (Coin) */
+        #warning-box {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: #fff;
+            padding: 15px 25px;
+            border-radius: 15px 15px 0 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            color: #d6336c;
+            font-weight: 700;
+            font-size: 1rem;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.4s ease;
+            max-width: 250px;
+            pointer-events: none; /* Pour ne pas gêner le clic */
+        }
+
+        #warning-box.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ETAT CACHÉ */
+        .hidden {
+            display: none !important;
+        }
+
+        /* PAGE SUCCES */
+        .success-content h1 {
+            color: #2ecc71; /* Vert succès */
+        }
+        .success-content p {
+            font-size: 1.2rem;
+            color: #444;
+        }
+        
+        .emoji-big {
+            font-size: 4rem;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="card" id="question-card">
+        <h1>Veux-tu être ma Valentine ? 🌹</h1>
+        <p class="details">Samedi soir. 22h. Sois prête.</p>
+        
+        <div class="btn-container">
+            <button class="btn-yes" onclick="acceptProposal()">OUI</button>
+            <button class="btn-no" onclick="handleRefusal()">NON</button>
+        </div>
+    </div>
+
+    <div class="card hidden" id="success-card">
+        <div class="success-content">
+            <span class="emoji-big">😎</span>
+            <h1>C'était sûr en fait.</h1>
+            <p>J'savais t'allais pas résister.</p>
+            <br>
+            <p><strong>Je passe te récupérer à 22h. Fais-toi belle.</strong></p>
+        </div>
+    </div>
+
+    <div id="warning-box"></div>
+
+    <script>
+        // CONFIGURATION
+        let noClickCount = 0;
+        const maxClicks = 5;
+
+        // LES TEXTES "AMOUR GUETTO"
+        const warnings = [
+            "Wesh t'es sérieuse ? 🤨",
+            "Fais pas la star, clique sur Oui.",
+            "Tu cherches les problèmes là...",
+            "J'vais pèter un câble, arrête !",
+            "Dernier avertissement avant kidnapping."
+        ];
+
+        // ELEMENTS DU DOM
+        const questionCard = document.getElementById('question-card');
+        const successCard = document.getElementById('success-card');
+        const warningBox = document.getElementById('warning-box');
+
+        // FONCTION REFUS
+        function handleRefusal() {
+            if (noClickCount < maxClicks) {
+                // Mettre à jour le texte
+                warningBox.innerText = warnings[noClickCount];
+                
+                // Rendre visible le warning
+                warningBox.classList.add('visible');
+                
+                // Petit effet de vibration sur le warning pour attirer l'oeil
+                setTimeout(() => {
+                    warningBox.style.transform = "translateY(0) scale(1.05)";
+                    setTimeout(() => warningBox.style.transform = "translateY(0) scale(1)", 150);
+                }, 50);
+
+                noClickCount++;
+
+                // Si on atteint le 5ème clic, on force l'acceptation
+                if (noClickCount === maxClicks) {
+                    setTimeout(() => {
+                        acceptProposal();
+                    }, 1000); // Petite pause pour lire le dernier message
+                }
+            }
+        }
+
+        // FONCTION ACCEPTATION
+        function acceptProposal() {
+            // Cacher le warning s'il est là
+            warningBox.classList.remove('visible');
+            
+            // Transition fluide
+            questionCard.style.opacity = '0';
+            questionCard.style.transform = 'scale(0.8)';
+            
+            setTimeout(() => {
+                questionCard.classList.add('hidden');
+                successCard.classList.remove('hidden');
+                
+                // Animation d'entrée pour la carte succès
+                successCard.style.opacity = '0';
+                successCard.style.transform = 'scale(0.8)';
+                setTimeout(() => {
+                    successCard.style.opacity = '1';
+                    successCard.style.transform = 'scale(1)';
+                }, 50);
+            }, 300);
+        }
+    </script>
+</body>
+</html>
